@@ -1,153 +1,38 @@
-const form = document.getElementById('cardForm');
-const preview = document.getElementById('preview');
-const card = document.getElementById('christmasCard');
-const soundToggle = document.getElementById('soundToggle');
-let audioContext = null, soundTimer = null, soundOn = false, noteIndex = 0;
-
-// Live countdown to Christmas Day (local device time).
-function updateCountdown() {
-  const now = new Date();
-  const christmas = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
-  if (now >= christmas) christmas.setFullYear(christmas.getFullYear() + 1);
-  const diff = Math.max(0, christmas - now);
-  const values = {
-    daysLeft: Math.floor(diff / 86400000),
-    hoursLeft: Math.floor((diff % 86400000) / 3600000),
-    minutesLeft: Math.floor((diff % 3600000) / 60000),
-    secondsLeft: Math.floor((diff % 60000) / 1000)
-  };
-  Object.entries(values).forEach(([id, value]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = String(value).padStart(2, '0');
-  });
-}
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const name = document.getElementById('name').value.trim();
-  if (!name) return;
-  document.getElementById('cardName').textContent = name;
-  const message = document.getElementById('message').value.trim();
-  document.getElementById('cardMessage').textContent = message || 'May your home be filled with laughter, your heart with peace, and your days with the magic of Christmas.';
-  const theme = new FormData(form).get('theme') || 'evergreen';
-  card.className = 'christmas-card ' + theme;
-  preview.hidden = false;
-  preview.scrollIntoView({behavior:'smooth'});
-});
-
-document.getElementById('editBtn').addEventListener('click', () => {
-  document.getElementById('create').scrollIntoView({behavior:'smooth'});
-});
-
-function escapeXml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-}
-function makeCardSvg() {
-  const name = escapeXml(document.getElementById('cardName').textContent || 'Friend');
-  const message = escapeXml(document.getElementById('cardMessage').textContent || 'Wishing you a joyful Christmas.');
-  const theme = [...card.classList].find(x => ['evergreen','berry','midnight'].includes(x)) || 'evergreen';
-  const palettes = {
-    evergreen: ['#092c22','#1e6846','#e7c779','#fff8e8','#bd4b43'],
-    berry: ['#42121d','#8f2939','#f2ce80','#fff5ed','#f1d9a3'],
-    midnight: ['#101b36','#344e7d','#f1d18a','#f7f5ff','#d9e7ff']
-  };
-  const [bg1,bg2,gold,cream,red] = palettes[theme];
-  const snow = Array.from({length:48},(_,i)=>{
-    const x=(i*83+31)%700, y=(i*137+17)%1000, r=(i%3)+1;
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.22+(i%4)*0.12}"/>`;
-  }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 700 875">
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="${bg2}"/><stop offset="1" stop-color="${bg1}"/></linearGradient><radialGradient id="halo"><stop stop-color="${gold}" stop-opacity=".28"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></radialGradient></defs>
-  <rect width="700" height="875" rx="22" fill="url(#bg)"/><circle cx="350" cy="310" r="285" fill="url(#halo)"/>
-  ${snow}<rect x="24" y="24" width="652" height="827" rx="16" fill="none" stroke="${gold}" stroke-width="3"/><rect x="36" y="36" width="628" height="803" rx="12" fill="none" stroke="${gold}" stroke-opacity=".42"/>
-  <text x="350" y="95" text-anchor="middle" fill="${gold}" font-family="Georgia,serif" font-size="18" letter-spacing="7">✦ SEASON'S GREETINGS ✦</text>
-  <path d="M350 155 L365 185 L398 190 L374 213 L380 246 L350 230 L320 246 L326 213 L302 190 L335 185Z" fill="${gold}"/>
-  <path d="M350 265 L250 430 H450Z" fill="#2d8b58"/><path d="M350 345 L215 545 H485Z" fill="#23734a"/><path d="M350 435 L175 675 H525Z" fill="#185b3c"/><rect x="330" y="665" width="40" height="65" fill="#8c5737"/>
-  <g fill="${gold}"><circle cx="350" cy="325" r="9"/><circle cx="300" cy="470" r="8"/><circle cx="405" cy="500" r="9"/><circle cx="260" cy="600" r="8"/><circle cx="445" cy="620" r="8"/></g>
-  <g><rect x="115" y="640" width="95" height="78" rx="5" fill="${red}"/><path d="M153 640V718 M115 676H210" stroke="${gold}" stroke-width="12"/><rect x="495" y="665" width="82" height="65" rx="5" fill="${gold}"/><path d="M527 665V730 M495 696H577" stroke="${bg1}" stroke-width="10"/></g>
-  <text x="350" y="780" text-anchor="middle" fill="${cream}" font-family="Georgia,serif" font-size="52" font-weight="bold">Merry Christmas!</text>
-  <text x="350" y="835" text-anchor="middle" fill="${gold}" font-family="Georgia,serif" font-size="27">Dear ${name}</text>
-  <text x="350" y="890" text-anchor="middle" fill="${cream}" font-family="Arial,sans-serif" font-size="18">${message.length>90?message.slice(0,87)+'…':message}</text>
-  </svg>`;
-}
-async function saveCard() {
-  const note = document.getElementById('actionNote');
-  note.textContent = 'Preparing your Christmas card…';
-  try {
-    const svg = makeCardSvg();
-    const blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1400; canvas.height = 1750;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      canvas.toBlob((png) => {
-        if (!png) { note.textContent = 'Could not create the image. Please take a screenshot instead.'; return; }
-        const downloadUrl = URL.createObjectURL(png);
-        const link = document.createElement('a');
-        const safeName = (document.getElementById('cardName').textContent || 'Greeting').replace(/[^a-z0-9]/gi,'-');
-        link.download = 'Christmas-Card-' + safeName + '.png';
-        link.href = downloadUrl;
-        document.body.appendChild(link); link.click(); link.remove();
-        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
-        note.textContent = 'Your Christmas card has been downloaded as a high-quality PNG image.';
-      }, 'image/png');
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); note.textContent = 'Could not prepare the card image. Please use the screenshot option.'; };
-    img.src = url;
-  } catch (error) {
-    note.textContent = 'Could not create the image right now. Please use your phone screenshot feature.';
-  }
-}
-document.getElementById('downloadBtn').addEventListener('click', saveCard);
-document.getElementById('screenshotBtn').addEventListener('click', () => {
-  document.getElementById('actionNote').textContent = 'Use your phone’s power + volume-down buttons while the card is visible, then crop around the card.';
-  card.scrollIntoView({behavior:'smooth', block:'center'});
-});
-
-// Original upbeat bell melody generated locally with Web Audio (no external music file).
-function playTone(freq, start, duration, volume=0.035, type='sine') {
-  const osc = audioContext.createOscillator(), gain = audioContext.createGain();
-  osc.type = type; osc.frequency.setValueAtTime(freq, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  osc.connect(gain); gain.connect(audioContext.destination);
-  osc.start(start); osc.stop(start + duration + 0.02);
-}
-const tune = [
-  [659.25,0],[783.99,1],[987.77,2],[783.99,3],
-  [698.46,4],[880,5],[1046.5,6],[880,7],
-  [783.99,8],[987.77,9],[1174.66,10],[987.77,11],
-  [880,12],[1046.5,13],[1318.51,14],[1046.5,15]
+const CAMPAIGN_URL='https://christmas-with-d-praise.vercel.app/';
+const suggestions=[
+ ['Merry Christmas','May the joy of Christ fill your heart and home. Wishing you peace, love and happiness this Christmas!'],
+ ['Faith and Blessings',"May the birth of Jesus remind you of God's endless love. May your days be filled with grace and blessings."],
+ ['Family and Friends','Sending you warm Christmas wishes. May your home overflow with laughter, love and beautiful memories.'],
+ ['New Beginnings','May this season bring renewed hope, fresh opportunities and countless reasons to be grateful.'],
+ ['Short Greeting',"Merry Christmas and a blessed New Year! May God's goodness follow you always."]
 ];
-function playBeat() {
-  if (!soundOn || !audioContext) return;
-  const now = audioContext.currentTime;
-  const [freq,step] = tune[noteIndex % tune.length];
-  playTone(freq, now, 0.34, 0.04);
-  if (step % 4 === 0) playTone(freq/2, now, 0.48, 0.018);
-  if (step % 2 === 1) playTone(freq*2, now+0.055, 0.19, 0.012);
-  noteIndex++;
+const choice=document.getElementById('messageChoice'),message=document.getElementById('customMessage'),nameInput=document.getElementById('senderName'),recipient=document.getElementById('recipientName'),canvas=document.getElementById('cardCanvas'),ctx=canvas.getContext('2d');
+suggestions.forEach(([label])=>{const o=document.createElement('option');o.value=label;o.textContent=label;choice.append(o)});
+choice.addEventListener('change',()=>{const found=suggestions.find(x=>x[0]===choice.value);if(found)message.value=found[1];drawCard()});
+let theme='evergreen';document.querySelectorAll('.theme').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.theme').forEach(b=>b.classList.remove('active'));btn.classList.add('active');theme=btn.dataset.theme;drawCard()}));
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function wrapText(text,x,y,maxWidth,lineHeight,maxLines){ctx.font='32px Georgia';const words=text.split(/\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);let last=lines[maxLines-1];while(ctx.measureText(last+'…').width>maxWidth&&last.includes(' '))last=last.slice(0,last.lastIndexOf(' '));lines[maxLines-1]=last+'…'}lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight,{maxWidth}));return lines.length}
+function drawCard(){const W=1080,H=1350;const palettes={evergreen:['#063c2c','#0d6044','#d9b66e','#fff5dc'],berry:['#551328','#8f243b','#e5c17c','#fff0e6'],night:['#111c43','#26366e','#d9c5ff','#fff7e8']}[theme];const [bg,bg2,gold,cream]=palettes;let grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,bg);grad.addColorStop(1,bg2);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+// subtle festive lights and ornaments
+for(let i=0;i<48;i++){const x=(i*197)%W,y=(i*293)%H;ctx.beginPath();ctx.arc(x,y,3+(i%3)*2,0,Math.PI*2);ctx.fillStyle=gold+'88';ctx.fill()}
+ctx.strokeStyle=gold;ctx.lineWidth=3;roundedRect(34,34,W-68,H-68,20);ctx.stroke();ctx.lineWidth=1;roundedRect(52,52,W-104,H-104,15);ctx.stroke();
+// decorative star motif
+function star(cx,cy,outer,inner,points=5){ctx.beginPath();for(let i=0;i<points*2;i++){let a=-Math.PI/2+i*Math.PI/points,r=i%2?inner:outer;let x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fillStyle=gold;ctx.fill()}
+star(540,165,38,16);star(180,245,17,7);star(900,255,20,8);ctx.textAlign='center';ctx.fillStyle=gold;ctx.font='bold 23px Arial';ctx.letterSpacing='7px';ctx.fillText('SEASON OF JOY',540,255);
+ctx.fillStyle=cream;ctx.font='italic 86px Georgia';ctx.fillText('Merry Christmas',540,405);ctx.fillStyle=gold;ctx.fillRect(385,445,310,3);
+ctx.fillStyle=cream;ctx.font='34px Georgia';const to=recipient.value.trim();ctx.fillText(to?`Dear ${to},`:'Warm Christmas wishes',540,535);
+const msg=message.value.trim()||'May the joy of Christ fill your heart and home. Wishing you peace, love and happiness this Christmas!';ctx.fillStyle=cream;ctx.font='32px Georgia';const words=msg.split(/\s+/);let lines=[],line='';for(const word of words){const t=line?line+' '+word:word;if(ctx.measureText(t).width>790&&line){lines.push(line);line=word}else line=t}if(line)lines.push(line);if(lines.length>5){lines=lines.slice(0,5);lines[4]=lines[4].replace(/[.,!?]?$/,'…')}lines.forEach((l,i)=>ctx.fillText(l,540,625+i*54));
+// simple Christmas tree illustration
+const ty=1000;ctx.fillStyle=gold;ctx.fillRect(526,ty+120,28,65);for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(540,ty-5+i*70);ctx.lineTo(430-i*32,ty+115+i*34);ctx.lineTo(650+i*32,ty+115+i*34);ctx.closePath();ctx.fillStyle=i%2?bg2:bg;ctx.fill();ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.stroke()}star(540,ty-25,25,11);ctx.fillStyle=gold;ctx.font='bold 24px Arial';ctx.fillText('WITH LOVE FROM',540,1190);ctx.fillStyle=cream;ctx.font='italic 48px Georgia';ctx.fillText(nameInput.value.trim()||'Your Name',540,1250);ctx.fillStyle=gold;ctx.font='18px Arial';ctx.fillText('CHRISTMAS WITH D PRAISE',540,1290);
 }
-soundToggle.addEventListener('click', async () => {
-  if (!soundOn) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) { soundToggle.querySelector('span').textContent = 'Sound unavailable'; return; }
-    audioContext = audioContext || new AudioCtx();
-    if (audioContext.state === 'suspended') await audioContext.resume();
-    soundOn = true; noteIndex = 0; playBeat();
-    soundTimer = setInterval(playBeat, 230);
-    soundToggle.setAttribute('aria-pressed','true');
-    soundToggle.querySelector('span').textContent = 'Sound on';
-  } else {
-    soundOn = false; clearInterval(soundTimer);
-    soundToggle.setAttribute('aria-pressed','false');
-    soundToggle.querySelector('span').textContent = 'Sound off';
-  }
-});
+document.getElementById('cardForm').addEventListener('submit',e=>{e.preventDefault();drawCard()});[nameInput,recipient,message].forEach(el=>el.addEventListener('input',drawCard));
+function downloadCard(){drawCard();canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download='Christmas-with-D-Praise.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},'image/jpeg',.88)}
+document.getElementById('downloadBtn').addEventListener('click',downloadCard);
+function shareWhatsApp(){const who=nameInput.value.trim()||'I';const text=`🎄 ${who} ${who==='I'?'have':'has'} created a Christmas greeting with Christmas with D Praise! Create your own personalised card here: ${CAMPAIGN_URL} Spread the Christmas joy! ✨`;window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}
+document.getElementById('shareBtn').addEventListener('click',shareWhatsApp);
+function tick(){const now=new Date(),year=now.getFullYear();let target=new Date(year,11,25);if(now>=target)target=new Date(year+1,11,25);let s=Math.max(0,Math.floor((target-now)/1000));const vals=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];document.getElementById('countdown').innerHTML=vals.map((v,i)=>`<b>${String(v).padStart(2,'0')}<small>${['Days','Hours','Mins','Secs'][i]}</small></b>`).join('')}
+tick();setInterval(tick,1000);
+// Browser audio autoplay is restricted; start a gentle original melody after the visitor's first tap.
+let audioCtx=null,oscillators=[],musicOn=false;function startMusic(){if(musicOn)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();audioCtx.resume();musicOn=true;const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,783.99];let n=0;function play(){if(!musicOn||!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[n++%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.035,audioCtx.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.32);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.34);setTimeout(play,370)}play()}
+function stopMusic(){musicOn=false;if(audioCtx)audioCtx.suspend()};const soundBtn=document.getElementById('soundToggle');soundBtn.addEventListener('click',()=>{if(musicOn){stopMusic();soundBtn.textContent='♫ Sound off';soundBtn.setAttribute('aria-pressed','false')}else{startMusic();soundBtn.textContent='♫ Sound on';soundBtn.setAttribute('aria-pressed','true')}});document.addEventListener('pointerdown',()=>{if(!musicOn){startMusic();soundBtn.textContent='♫ Sound on';soundBtn.setAttribute('aria-pressed','true')}},{once:true});
+drawCard();

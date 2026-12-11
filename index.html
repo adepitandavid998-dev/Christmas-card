@@ -1,90 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#103b2d">
-  <meta name="description" content="Create a personalised Christmas greeting card with Celebrate Christmas with David.">
-  <title>Celebrate Christmas with David</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#073b2c"><meta name="description" content="Create and share a personalised Christmas greeting card with D Praise.">
+<title>Christmas with D Praise</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-star">✦</span> Celebrate Christmas <span>with David</span></a>
-    <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false">♫ <span>Sound off</span></button>
-  </header>
-
-  <main>
-    <section id="home" class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">A SEASON OF JOY • 2026</p>
-        <h1>Make this Christmas<br><em>personal.</em></h1>
-        <p class="intro">Create a beautiful Christmas card with your name on it. Save it, screenshot it, and share a little festive joy.</p>
-        <a class="primary-btn" href="#create">Create my Christmas card <span>→</span></a>
-        <p class="small-note">Free to create • Made for sharing</p>
-        <div class="countdown" aria-live="polite"><span class="countdown-label">COUNTDOWN TO CHRISTMAS</span><div class="countdown-values"><b><strong id="daysLeft">--</strong><small>Days</small></b><b><strong id="hoursLeft">--</strong><small>Hours</small></b><b><strong id="minutesLeft">--</strong><small>Minutes</small></b><b><strong id="secondsLeft">--</strong><small>Seconds</small></b></div></div>
-      </div>
-      <div class="hero-art" aria-label="Christmas tree illustration">
-        <div class="glow"></div>
-        <div class="star">✦</div>
-        <div class="tree"><div class="tree-top"></div><div class="tree-mid"></div><div class="tree-low"></div><div class="trunk"></div>
-          <i class="ornament o1"></i><i class="ornament o2"></i><i class="ornament o3"></i><i class="ornament o4"></i><i class="ornament o5"></i>
-        </div>
-        <div class="gift gift-one"></div><div class="gift gift-two"></div>
-        <div class="art-caption">SPREAD THE JOY ✨</div>
-      </div>
-    </section>
-
-    <section id="create" class="creator">
-      <div class="section-heading">
-        <p class="eyebrow">YOUR FESTIVE MOMENT</p>
-        <h2>Create your card</h2>
-        <p>Just add a name and choose a design.</p>
-      </div>
-      <form id="cardForm" class="form-card">
-        <label for="name">What name should appear on the card?</label>
-        <input id="name" name="name" maxlength="28" placeholder="Enter your name" autocomplete="given-name" required>
-        <label for="message">Add a short Christmas message (optional)</label>
-        <textarea id="message" name="message" maxlength="120" rows="3" placeholder="Wishing you joy, peace and happiness..."></textarea>
-        <label>Choose your card style</label>
-        <div class="themes">
-          <label class="theme-choice"><input type="radio" name="theme" value="evergreen" checked><span class="swatch evergreen"></span><b>Evergreen</b></label>
-          <label class="theme-choice"><input type="radio" name="theme" value="berry"><span class="swatch berry"></span><b>Berry Red</b></label>
-          <label class="theme-choice"><input type="radio" name="theme" value="midnight"><span class="swatch midnight"></span><b>Midnight</b></label>
-        </div>
-        <button class="primary-btn full" type="submit">Generate my card <span>✦</span></button>
-      </form>
-    </section>
-
-    <section id="preview" class="preview-section" hidden>
-      <div class="section-heading">
-        <p class="eyebrow">MADE JUST FOR YOU</p>
-        <h2>Your Christmas card is ready</h2>
-        <p>Save the card to your device or take a screenshot.</p>
-      </div>
-      <div id="christmasCard" class="christmas-card evergreen">
-        <div class="card-sparkle sparkle-a">✦</div><div class="card-sparkle sparkle-b">✧</div>
-        <div class="card-topline">✧ SEASON'S GREETINGS ✧</div>
-        <div class="card-illustration"><span class="card-star">✦</span><div class="moon"></div><div class="mini-tree"><i></i><i></i><i></i><b></b></div><div class="mini-gift"></div><div class="mini-gift gift-second"></div></div>
-        <div class="card-title">Merry<br><em>Christmas!</em></div>
-        <div class="card-to">Dear <strong id="cardName">Friend</strong>,</div>
-        <p id="cardMessage" class="card-message">Wishing you joy, peace and happiness this Christmas and throughout the New Year.</p>
-        <div class="card-footer">WITH LOVE & FESTIVE CHEER</div>
-        <div class="card-signature">Celebrate Christmas with David</div>
-      </div>
-      <div class="card-actions">
-        <button id="downloadBtn" class="primary-btn" type="button">↓ Download card</button>
-        <button id="screenshotBtn" class="secondary-btn" type="button">▣ Screenshot tip</button>
-      </div>
-      <p id="actionNote" class="action-note" aria-live="polite">Your saved card is an image without the website buttons.</p>
-      <button id="editBtn" class="text-btn" type="button">← Edit my card</button>
-    </section>
-  </main>
-
-  <footer>Made with festive cheer · Celebrate Christmas with David</footer>
-  <script src="script.js"></script>
-</body>
-</html>
+<header class="hero" id="home">
+  <div class="hero-shade"></div>
+  <nav><a class="brand" href="#home">D PRAISE <span>✦</span></a><a class="nav-link" href="#create">Create a card</a></nav>
+  <div class="hero-content">
+    <p class="eyebrow">A SEASON OF JOY • LOVE • HOPE</p>
+    <h1>Christmas<br><em>with D Praise</em></h1>
+    <p class="hero-copy">Share the joy of Christmas. Create a beautiful greeting card for the people who matter most.</p>
+    <a class="gold-button" href="#create">CREATE YOUR CHRISTMAS CARD <span>→</span></a>
+    <div class="countdown-wrap"><span class="countdown-label">COUNTDOWN TO CHRISTMAS</span><div id="countdown" class="countdown"><b>--<small>Days</small></b><b>--<small>Hours</small></b><b>--<small>Mins</small></b><b>--<small>Secs</small></b></div></div>
+  </div>
+  <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false">♫ Sound off</button>
+</header>
+<main>
+<section class="intro"><p class="eyebrow green">SPREAD THE LOVE</p><h2>A greeting made by you.<br><em>A blessing shared with many.</em></h2><p>Make a card in your name, add a heartfelt message, then share your Christmas wishes on WhatsApp.</p></section>
+<section class="creator" id="create">
+ <div class="creator-heading"><p class="eyebrow green">YOUR CHRISTMAS CARD</p><h2>Create something <em>beautiful.</em></h2><p>Choose a design, personalise your greeting and preview your card.</p></div>
+ <div class="workspace">
+  <form id="cardForm" class="form-panel">
+   <label for="senderName">Your name</label><input id="senderName" maxlength="32" placeholder="Enter your name" required>
+   <label for="recipientName">Who is it for? <span>(optional)</span></label><input id="recipientName" maxlength="32" placeholder="e.g. My family and friends">
+   <label for="messageChoice">Choose a message suggestion</label><select id="messageChoice"><option value="">Choose a ready-made message...</option></select>
+   <label for="customMessage">Your Christmas message</label><textarea id="customMessage" rows="5" maxlength="220" placeholder="Write your own Christmas greeting..."></textarea>
+   <label>Choose your card design</label>
+   <div class="themes" role="group" aria-label="Card designs">
+    <button class="theme active" type="button" data-theme="evergreen"><span class="swatch evergreen"></span><b>Evergreen Gold</b></button>
+    <button class="theme" type="button" data-theme="berry"><span class="swatch berry"></span><b>Berry Christmas</b></button>
+    <button class="theme" type="button" data-theme="night"><span class="swatch night"></span><b>Midnight Star</b></button>
+   </div>
+   <button class="gold-button full" type="submit">UPDATE MY CARD <span>→</span></button>
+   <p class="small-note">Your card downloads as a 1080 × 1350 px portrait image, optimised for sharing.</p>
+  </form>
+  <div class="preview-panel"><div class="preview-top"><span>LIVE PREVIEW</span><span>1080 × 1350</span></div><div class="card-frame"><canvas id="cardCanvas" width="1080" height="1350" aria-label="Your Christmas card preview"></canvas></div>
+   <div class="actions"><button id="downloadBtn" class="gold-button" type="button">DOWNLOAD CARD ↓</button><button id="shareBtn" class="outline-button" type="button">SHARE ON WHATSAPP ↗</button></div>
+   <p class="small-note">WhatsApp opens with your greeting and campaign link. You can attach the downloaded card image before sending.</p>
+  </div>
+ </div>
+</section>
+<section class="follow"><p class="eyebrow">KEEP IN TOUCH</p><h2>Follow <em>D Praise</em></h2><p>Stay connected and keep sharing the joy.</p><div class="socials"><a href="https://www.youtube.com/@Min.Dee_praise" target="_blank" rel="noopener">▶ YouTube <span>@Min.Dee_praise</span></a><a href="https://www.tiktok.com/@deepraise11" target="_blank" rel="noopener">♪ TikTok <span>@deepraise11</span></a></div></section>
+</main>
+<footer><span>CHRISTMAS WITH D PRAISE</span><p>May the joy of Christ fill your heart and home.</p><a href="#home">Back to top ↑</a></footer>
+<script src="script.js"></script>
+</body></html>
