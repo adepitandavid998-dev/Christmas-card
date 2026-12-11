@@ -1,4 +1,4 @@
-const CAMPAIGN_URL='https://christmas-with-d-praise.vercel.app/';
+const CAMPAIGN_URL = 'https://celebrate-christmas-with-deepraise.vercel.app/#create';
 const suggestions=[
  ['Merry Christmas','May the joy of Christ fill your heart and home. Wishing you peace, love and happiness this Christmas!'],
  ['Faith and Blessings',"May the birth of Jesus remind you of God's endless love. May your days be filled with grace and blessings."],
