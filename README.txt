@@ -1,4 +1,4 @@
-CHRISTMAS WITH D PRAISE - WEBSITE STARTER
+CHRISTMAS WITH DEE PRAISE - WEBSITE STARTER
 
 Files:
 - index.html: website structure
@@ -14,7 +14,7 @@ YouTube: https://www.youtube.com/@Min.Dee_praise
 TikTok: https://www.tiktok.com/@deepraise11
 
 PUBLISHING
-Upload the contents of this folder to a static host such as Vercel or Netlify. Replace CAMPAIGN_URL near the top of script.js with the final published website URL before launch. The WhatsApp share opens with a prepared text/link; visitors still press Send themselves. To share the actual card image, download it and attach it in WhatsApp.
+Upload the contents of this folder to a static host such as Vercel or Netlify. Replace CAMPAIGN_URL near the top of script.js with the final published website URL before launch. The WhatsApp share uses the phone/browser share sheet to send the generated card image (1080 x 1350 JPEG) together with the campaign link when file sharing is supported. The visitor chooses WhatsApp and presses Send. If file sharing is unavailable, the card downloads and WhatsApp opens with the prepared message; the visitor attaches the downloaded image manually.
 
 NOTES
 - Browsers generally block audible autoplay until a user gesture. Music starts on the visitor's first tap or the Sound button.
